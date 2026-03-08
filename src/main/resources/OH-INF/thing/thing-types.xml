@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<thing:thing-descriptions bindingId="tcpudp"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:thing="https://openhab.org/schemas/thing-description/v1.0.0"
+	xsi:schemaLocation="https://openhab.org/schemas/thing-description/v1.0.0
+	https://openhab.org/schemas/thing-description-1.0.0.xsd">
+
+	<!-- ================================================================== -->
+	<!-- UDP Connection Thing Type -->
+	<!-- ================================================================== -->
+	<thing-type id="udp">
+		<label>UDP Connection</label>
+		<description>A UDP network connection that can send and/or receive datagrams.</description>
+
+		<channels>
+			<channel id="received" typeId="receivedData"/>
+			<channel id="send" typeId="sendData"/>
+			<channel id="lastActivity" typeId="lastActivity"/>
+			<channel id="connected" typeId="connectionStatus"/>
+		</channels>
+
+		<config-description>
+			<parameter name="host" type="text" required="false">
+				<label>Remote Host</label>
+				<description>Hostname or IP address of the remote device (required for sending)</description>
+			</parameter>
+			<parameter name="port" type="integer" required="false">
+				<label>Remote Port</label>
+				<description>UDP port of the remote device (required for sending)</description>
+			</parameter>
+			<parameter name="bindPort" type="integer" required="false">
+				<label>Listen Port</label>
+				<description>Local UDP port to bind for receiving datagrams. If not set, receiving is disabled.</description>
+			</parameter>
+			<parameter name="bindAddress" type="text" required="false">
+				<label>Bind Address</label>
+				<description>Local IP address to bind to (default: 0.0.0.0 = all interfaces)</description>
+				<default>0.0.0.0</default>
+			</parameter>
+			<parameter name="charset" type="text" required="false">
+				<label>Character Set</label>
+				<description>Character encoding for text conversion (e.g. UTF-8, ASCII, ISO-8859-1)</description>
+				<default>UTF-8</default>
+			</parameter>
+			<parameter name="delimiter" type="text" required="false">
+				<label>Delimiter</label>
+				<description>Line delimiter for received data. Use \n for newline, \r\n for CRLF, or empty for per-packet mode (each
+					datagram = one message).</description>
+			</parameter>
+			<parameter name="allowedSources" type="text" required="false">
+				<label>Allowed Sources</label>
+				<description>Comma-separated list of allowed source IP addresses. If empty, all sources are accepted.</description>
+			</parameter>
+		</config-description>
+	</thing-type>
+
+	<!-- ================================================================== -->
+	<!-- TCP Client Connection Thing Type -->
+	<!-- ================================================================== -->
+	<thing-type id="tcp">
+		<label>TCP Client Connection</label>
+		<description>A TCP client connection to a remote device.</description>
+
+		<channels>
+			<channel id="received" typeId="receivedData"/>
+			<channel id="send" typeId="sendData"/>
+			<channel id="lastActivity" typeId="lastActivity"/>
+			<channel id="connected" typeId="connectionStatus"/>
+		</channels>
+
+		<config-description>
+			<parameter name="host" type="text" required="true">
+				<label>Remote Host</label>
+				<description>Hostname or IP address of the remote device</description>
+			</parameter>
+			<parameter name="port" type="integer" required="true">
+				<label>Remote Port</label>
+				<description>TCP port of the remote device</description>
+			</parameter>
+			<parameter name="charset" type="text" required="false">
+				<label>Character Set</label>
+				<description>Character encoding for text conversion (e.g. UTF-8, ASCII, ISO-8859-1)</description>
+				<default>UTF-8</default>
+			</parameter>
+			<parameter name="delimiter" type="text" required="false">
+				<label>Delimiter</label>
+				<description>Line delimiter for received data. Use \n for newline, \r\n for CRLF, or empty to use a fixed buffer.</description>
+				<default>\n</default>
+			</parameter>
+			<parameter name="reconnectInterval" type="integer" required="false">
+				<label>Reconnect Interval</label>
+				<description>Seconds to wait before reconnecting after disconnect (0 = no auto-reconnect)</description>
+				<default>30</default>
+			</parameter>
+			<parameter name="connectTimeout" type="integer" required="false">
+				<label>Connect Timeout</label>
+				<description>Connection timeout in seconds</description>
+				<default>10</default>
+			</parameter>
+		</config-description>
+	</thing-type>
+
+	<!-- ================================================================== -->
+	<!-- Channel Type Definitions -->
+	<!-- ================================================================== -->
+
+	<channel-type id="receivedData">
+		<item-type>String</item-type>
+		<label>Received Data</label>
+		<description>Last received message from the remote device. Updated on each incoming message.</description>
+		<state readOnly="true"/>
+	</channel-type>
+
+	<channel-type id="sendData">
+		<item-type>String</item-type>
+		<label>Send Data</label>
+		<description>Send a message to the remote device. Commands sent to this channel are transmitted immediately.</description>
+	</channel-type>
+
+	<channel-type id="lastActivity">
+		<item-type>DateTime</item-type>
+		<label>Last Activity</label>
+		<description>Timestamp of last received or sent message.</description>
+		<state readOnly="true"/>
+	</channel-type>
+
+	<channel-type id="connectionStatus">
+		<item-type>Switch</item-type>
+		<label>Connected</label>
+		<description>Connection status: ON when socket is active, OFF when disconnected.</description>
+		<state readOnly="true"/>
+	</channel-type>
+
+</thing:thing-descriptions>
