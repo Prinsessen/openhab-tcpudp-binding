@@ -159,13 +159,9 @@ This binding is used in production for:
 
 ## Author
 
-**Nanna Agesen** — [Nanna@agesen.dk](mailto:Nanna@agesen.dk)
-**Agesen EL-Teknik** — [@Prinsessen](https://github.com/Prinsessen)
+- **Nanna Agesen** — [Nanna@agesen.dk](mailto:Nanna@agesen.dk)
+- **Agesen EL-Teknik** — [@Prinsessen](https://github.com/Prinsessen)
 
 ## License
 
 [Eclipse Public License 2.0](LICENSE)
-
----
-
-*2026-03-08*
