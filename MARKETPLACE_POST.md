@@ -45,3 +45,11 @@ Download the JAR above and place it in `/usr/share/openhab/addons/` (or `$OPENHA
 ## Changelog
 
 See [CHANGELOG.md](https://github.com/Prinsessen/openhab-tcpudp-binding/blob/main/CHANGELOG.md).
+
+## Links
+
+* Release 1.0.1: https://github.com/Prinsessen/openhab-tcpudp-binding/releases/tag/v1.0.1
+* Direct download: https://github.com/Prinsessen/openhab-tcpudp-binding/releases/download/v1.0.1/org.openhab.binding.tcpudp-1.0.1.jar
+* Source and README: https://github.com/Prinsessen/openhab-tcpudp-binding
+* Changelog: https://github.com/Prinsessen/openhab-tcpudp-binding/blob/main/CHANGELOG.md
+* Issues: https://github.com/Prinsessen/openhab-tcpudp-binding/issues
