@@ -105,9 +105,20 @@ Thing tcpudp:tcp:gateway "Gateway TCP" [
 ]
 ```
 
-## Compound Command Sequences
+**Line endings:** the `delimiter` only frames what is *received*. The `send` channel transmits the command
+string exactly as given and adds no terminator, so include it yourself when the device expects one, e.g. a
+device that ends commands with CR:
 
-When a command string contains commas, the binding automatically splits it and sends each part with a 500ms delay. This is essential for devices that require timed key sequences:
+```javascript
+items.getItem('Receiver_Send').sendCommand('!VOL?\r');
+```
+
+Devices that stay silent until asked (AV receivers and the like) keep their connection: an idle socket is
+not a lost connection (fixed in 1.0.1 for the default `\n` delimiter).
+
+## Compound Command Sequences (UDP)
+
+When a command string sent to a **UDP** thing contains commas, the binding automatically splits it and sends each part with a 500ms delay. This is essential for devices that require timed key sequences:
 
 ```javascript
 // JS rule example — send a 4-digit PIN + confirm

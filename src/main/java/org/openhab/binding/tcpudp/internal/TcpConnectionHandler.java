@@ -292,11 +292,12 @@ public class TcpConnectionHandler extends BaseThingHandler {
             BufferedReader reader = new BufferedReader(new InputStreamReader(s.getInputStream(), charset));
 
             String delimStr = delimiter;
-            if (delimStr != null && delimStr.equals("\n")) {
-                // Line-based reading (common case, use BufferedReader.readLine)
-                readLines(reader);
-            } else if (delimStr != null) {
-                // Custom delimiter reading
+            if (delimStr != null) {
+                // Delimiter framing, \n included. \n used BufferedReader.readLine() before this fix, which
+                // let the 2 s read timeout through as an IOException: a device that stayed quiet for
+                // 2 s was reported "lost" and reconnected every reconnectInterval (Lyngdorf AV
+                // receiver, community report 2026-12-02). readWithDelimiter treats the timeout as
+                // "no data yet", like the raw mode always did.
                 readWithDelimiter(reader, delimStr);
             } else {
                 // Raw character reading — publish each read chunk
@@ -313,19 +314,6 @@ public class TcpConnectionHandler extends BaseThingHandler {
             handleDisconnect();
         }
         logger.debug("TCP reader thread stopped");
-    }
-
-    /**
-     * Read line-by-line (delimiter = \n).
-     */
-    private void readLines(BufferedReader reader) throws IOException {
-        String line;
-        while (running && (line = reader.readLine()) != null) {
-            line = line.trim();
-            if (!line.isEmpty()) {
-                publishReceived(line);
-            }
-        }
     }
 
     /**
