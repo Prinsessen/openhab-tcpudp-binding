@@ -4,13 +4,18 @@
 | type | binding |
 | author | Nanna Agesen |
 | version range | \[5.0.0;6.0.0) |
-| download | [org.openhab.binding.tcpudp-1.0.1.jar](https://github.com/Prinsessen/openhab-tcpudp-binding/releases/download/v1.0.1/org.openhab.binding.tcpudp-1.0.1.jar) |
+| download | [org.openhab.binding.tcpudp-1.0.2.jar](https://github.com/Prinsessen/openhab-tcpudp-binding/releases/download/v1.0.2/org.openhab.binding.tcpudp-1.0.2.jar) |
 
 # TCP/UDP Binding
 
 A generic TCP/UDP network binding for openHAB that provides bidirectional text-based communication with any TCP or UDP device.
 
 Designed as a modern replacement for the deprecated openHAB 2 TCP/UDP binding, it supports per-packet UDP mode, IP source filtering, compound command sequences, and auto-reconnecting TCP clients.
+
+## What is new in 1.0.2
+
+* **`\r`, `\n` and `\t` in a command are sent as CR, LF and tab**, the same escapes the `delimiter` parameter already reads. A Blockly text block or a UI/sitemap command `!VOL?\r` used to reach the device as a backslash and an `r`. Commands from JS rules (`'!VOL?\r'`, already a real CR) are sent as before; `\\` sends one backslash. Thanks again to Asher Waldfogel (Lyngdorf).
+* New tests for TCP and UDP sending, including the unchanged UDP compound key sequence.
 
 ## What is new in 1.0.1
 
@@ -48,8 +53,8 @@ See [CHANGELOG.md](https://github.com/Prinsessen/openhab-tcpudp-binding/blob/mai
 
 ## Links
 
-* Release 1.0.1: https://github.com/Prinsessen/openhab-tcpudp-binding/releases/tag/v1.0.1
-* Direct download: https://github.com/Prinsessen/openhab-tcpudp-binding/releases/download/v1.0.1/org.openhab.binding.tcpudp-1.0.1.jar
+* Release 1.0.2: https://github.com/Prinsessen/openhab-tcpudp-binding/releases/tag/v1.0.2
+* Direct download: https://github.com/Prinsessen/openhab-tcpudp-binding/releases/download/v1.0.2/org.openhab.binding.tcpudp-1.0.2.jar
 * Source and README: https://github.com/Prinsessen/openhab-tcpudp-binding
 * Changelog: https://github.com/Prinsessen/openhab-tcpudp-binding/blob/main/CHANGELOG.md
 * Issues: https://github.com/Prinsessen/openhab-tcpudp-binding/issues

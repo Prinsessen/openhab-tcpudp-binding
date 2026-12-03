@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.2 (2026-12-03)
+
+### Fixed
+- **`send` channel: a typed `\r` / `\n` / `\t` is now sent as CR / LF / tab**, the same escapes the
+  `delimiter` parameter has always read. A Blockly text block, sitemap button or UI command `!VOL?\r`
+  reached the device as a backslash and an `r` (7 bytes); the device ignored it. A command from a JS rule
+  (`'!VOL?\r'`, already a real CR) is sent exactly as before. `\\` sends one backslash. On UDP each part of
+  a compound comma sequence is read the same way; a plain sequence such as `KEY1,KEY2,KEYY` is unchanged.
+  Reported on the openHAB community by Asher Waldfogel (Lyngdorf AV receiver).
+- Tests: three new TCP cases (typed CR sent as CR, real CR unchanged, `\\` stays a backslash) and a new
+  `UdpConnectionHandlerTest` (typed CR, compound parts, the Texecom key sequence unchanged). The typed-escape
+  cases fail on 1.0.1.
+
+### Note
+- If you ever sent a literal backslash followed by `r`, `n`, `t` or `\\` on purpose, write `\\` for the backslash.
+
 ## 1.0.1 (2026-12-02)
 
 ### Fixed

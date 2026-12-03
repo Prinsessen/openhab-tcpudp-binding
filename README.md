@@ -49,7 +49,7 @@ Both thing types provide the same 4 channels:
 | Channel ID | Type | Direction | Description |
 |------------|------|-----------|-------------|
 | `received` | String | Read | Last received message. Updated on each incoming message. |
-| `send` | String | Write | Send a message. Commands are transmitted immediately. |
+| `send` | String | Write | Send a message. Commands are transmitted immediately; `\r`, `\n`, `\t` and `\\` are read as escapes (1.0.2). |
 | `lastActivity` | DateTime | Read | Timestamp of last send or receive. |
 | `connected` | Switch | Read | `ON` when socket is active, `OFF` when disconnected. |
 
@@ -105,13 +105,24 @@ Thing tcpudp:tcp:gateway "Gateway TCP" [
 ]
 ```
 
-**Line endings:** the `delimiter` only frames what is *received*. The `send` channel transmits the command
-string exactly as given and adds no terminator, so include it yourself when the device expects one, e.g. a
-device that ends commands with CR:
+**Line endings:** the `delimiter` only frames what is *received*. The `send` channel adds no terminator of its
+own, so put it in the command when the device expects one. Since 1.0.2 the `send` channel reads the same
+escapes as `delimiter`, so this works the same from a JS rule, a Blockly text block, a sitemap button or the UI:
+
+| Typed | Sent |
+|-------|------|
+| `\r` | carriage return (CR) |
+| `\n` | line feed (LF) |
+| `\t` | tab |
+| `\\` | one backslash |
 
 ```javascript
-items.getItem('Receiver_Send').sendCommand('!VOL?\r');
+items.getItem('Receiver_Send').sendCommand('!VOL?\r');   // JS: already a real CR - sent as is
 ```
+
+In Blockly, type `!VOL?\r` in a plain text block. (Before 1.0.2 a text block sent the backslash and the
+`r` as two characters.) To check what goes out, `log:set DEBUG org.openhab.binding.tcpudp` and look for
+`TCP TX → host:port (N bytes)`: `!VOL?` plus CR is 6 bytes.
 
 Devices that stay silent until asked (AV receivers and the like) keep their connection: an idle socket is
 not a lost connection (fixed in 1.0.1 for the default `\n` delimiter).

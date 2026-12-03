@@ -18,6 +18,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.ServerSocket;
@@ -155,5 +156,56 @@ public class TcpConnectionHandlerTest {
                 state.capture());
         assertEquals(List.of(new StringType("!VOL(-25.0)"), new StringType("!MUTEOFF")), state.getAllValues());
         assertFalse(statuses().contains(ThingStatus.OFFLINE));
+    }
+
+    private byte[] sendAndRead(String command, int expected) throws Exception {
+        TcpConnectionHandler h = start("\\r");
+        waitForPeer();
+        Thread.sleep(300); // the handler sets up its streams after the connect
+        h.handleCommand(new ChannelUID(UID, TcpUdpBindingConstants.CHANNEL_SEND), new StringType(command));
+        Socket p = peer;
+        assertNotNull(p);
+        p.setSoTimeout(1500);
+        InputStream in = p.getInputStream();
+        byte[] buf = new byte[64];
+        int n = 0;
+        try {
+            while (n < buf.length) {
+                int r = in.read(buf, n, buf.length - n);
+                if (r < 0) {
+                    break;
+                }
+                n += r;
+                if (n >= expected) {
+                    Thread.sleep(200); // anything extra would show up here
+                    if (in.available() == 0) {
+                        break;
+                    }
+                }
+            }
+        } catch (java.net.SocketTimeoutException e) {
+            // all that came
+        }
+        return java.util.Arrays.copyOf(buf, n);
+    }
+
+    /**
+     * Community report 2026-12-03: a Blockly text block "!VOL?\r" reaches the binding as a backslash and an "r"
+     * (Blockly does not translate escapes); the Lyngdorf ignored the 7 bytes. The send channel now reads \r, \n and
+     * \t the same way the delimiter parameter always has.
+     */
+    @Test
+    public void typedCarriageReturnInACommandIsSentAsCr() throws Exception {
+        assertArrayEquals("!VOL?\r".getBytes(StandardCharsets.US_ASCII), sendAndRead("!VOL?\\r", 6));
+    }
+
+    @Test
+    public void realCarriageReturnFromJavaScriptIsUnchanged() throws Exception {
+        assertArrayEquals("!VOL?\r".getBytes(StandardCharsets.US_ASCII), sendAndRead("!VOL?\r", 6));
+    }
+
+    @Test
+    public void doubleBackslashSendsALiteralBackslash() throws Exception {
+        assertArrayEquals("C:\\r\n".getBytes(StandardCharsets.US_ASCII), sendAndRead("C:\\\\r\\n", 5));
     }
 }

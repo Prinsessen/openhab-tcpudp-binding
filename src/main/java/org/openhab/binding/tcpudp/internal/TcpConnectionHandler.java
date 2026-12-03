@@ -105,7 +105,7 @@ public class TcpConnectionHandler extends BaseThingHandler {
         Object delimObj = config.get("delimiter");
         if (delimObj != null) {
             String d = delimObj.toString();
-            d = d.replace("\\n", "\n").replace("\\r", "\r").replace("\\t", "\t");
+            d = TcpUdpEscapes.unescape(d);
             delimiter = d.isEmpty() ? null : d;
         }
 
@@ -146,7 +146,7 @@ public class TcpConnectionHandler extends BaseThingHandler {
 
         if (TcpUdpBindingConstants.CHANNEL_SEND.equals(channelUID.getId())) {
             if (command instanceof StringType) {
-                sendMessage(command.toString());
+                sendMessage(TcpUdpEscapes.unescape(command.toString())); // \r typed in Blockly/UI -> CR (1.0.2)
             }
         }
     }

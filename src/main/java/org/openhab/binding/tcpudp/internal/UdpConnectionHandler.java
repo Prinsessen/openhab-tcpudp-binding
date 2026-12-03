@@ -108,7 +108,7 @@ public class UdpConnectionHandler extends BaseThingHandler {
         if (delimObj != null) {
             String d = delimObj.toString();
             // Interpret escape sequences
-            d = d.replace("\\n", "\n").replace("\\r", "\r").replace("\\t", "\t");
+            d = TcpUdpEscapes.unescape(d);
             delimiter = d.isEmpty() ? null : d;
             logger.debug("Delimiter configured: {} char(s)", d.length());
         } else {
@@ -218,7 +218,7 @@ public class UdpConnectionHandler extends BaseThingHandler {
                     logger.debug("Compound command: {} parts, sending with 500ms spacing", parts.length);
                     scheduler.execute(() -> {
                         for (int i = 0; i < parts.length; i++) {
-                            String part = parts[i].trim();
+                            String part = TcpUdpEscapes.unescape(parts[i].trim()); // trim first: keeps a typed \r
                             if (!part.isEmpty()) {
                                 sendMessage(part);
                             }
@@ -234,7 +234,7 @@ public class UdpConnectionHandler extends BaseThingHandler {
                         logger.debug("Compound sequence complete ({} parts)", parts.length);
                     });
                 } else {
-                    sendMessage(msg);
+                    sendMessage(TcpUdpEscapes.unescape(msg));
                 }
             }
         }
