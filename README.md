@@ -1,7 +1,8 @@
 # OpenHAB TCP/UDP Binding
 
 > **Binding ID:** `tcpudp`
-> **OpenHAB:** 5.x (built against 5.2.0-SNAPSHOT parent POM)
+> **OpenHAB:** 5.x (built against 5.2.0-SNAPSHOT parent POM)  
+> **openHAB 5.3:** not affected by the move to Jetty 12 / Jakarta EE 10 - the binding uses no Jetty and no servlet API, and it passes its tests against openHAB 5.3.0. The same JAR is expected to start on 5.3 unchanged, but this has not yet been confirmed on a live 5.3; reports welcome.
 > **License:** EPL-2.0
 
 A generic TCP/UDP network binding for **OpenHAB 5** that provides bidirectional text-based communication with any TCP or UDP device.
